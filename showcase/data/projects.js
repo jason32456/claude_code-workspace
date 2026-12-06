@@ -23,6 +23,19 @@ export const CATEGORIES = ['Games', 'Simulations', 'Wellness', 'Tools', 'Finance
 // a build or server step of their own (they get a View button instead).
 export const projects = [
   {
+    slug: 'billet',
+    name: 'Billet',
+    tagline: 'Split the rent for rooms that aren\u2019t equal, so that nobody would rather swap',
+    description:
+      'A rent splitter for housemates whose rooms are not the same. Each person spreads the whole rent across the rooms by what each is worth to them. The Hungarian algorithm gives out the rooms to make that total as large as possible, and a two-phase simplex written from scratch solves for the prices that are envy-free and lift the worst-off person as high as they can go (the maximin rule of Gal, Mash, Procaccia and Zick). Prices are rounded to the cent by largest remainder and checked for envy again. A swap table shows what each person would gain by taking each other room at its price, and none is above zero. Equal split and split-by-area are shown beside it with their own envy. Harmony mode needs no numbers: it is Francis Su\u2019s Sperner\u2019s-lemma method for three people, played by passing a phone around a triangle of prices. It asks only the questions on the door-following path, and the triangle fills in as you go. A simulate switch answers from the bids, compares the result with the LP, and flags when a result relies on the free-room assumption that the tenant\u2019s own bids break. A headless bench checks the assignment against brute force, the prices against random walks in the envy-free region, the rounding on 300 houses and Harmony mode at five finenesses. Share links, no server.',
+    stack: ['Vanilla JS', 'Hungarian algorithm', 'Simplex LP', 'Sperner\u2019s lemma', 'SVG', 'ES Modules'],
+    category: 'Tools',
+    runType: 'static',
+    launchHref: 'apps/billet/',
+    runCommand: 'cd showcase/apps/billet && python -m http.server 8080',
+    screenshots: shots('billet', ['split', 'harmony-sim', 'harmony-ask', 'compare-area', 'dark', 'phone']),
+  },
+  {
     slug: 'offcut',
     name: 'Offcut',
     tagline: 'Type two words. One is cut into pieces that rearrange into the other, with nothing left over',
