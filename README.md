@@ -2,7 +2,7 @@
 
 A growing collection of browser and CLI app projects, each built in its own folder. Every project is self-contained — no shared dependencies at the repo root.
 
-The **[showcase](./showcase/)** is the front door: an arcade launcher for all 81 projects. It is deliberately self-contained, so hosting that one folder puts the whole collection online.
+The **[showcase](./showcase/)** is the front door: an arcade launcher for all 82 projects. It is deliberately self-contained, so hosting that one folder puts the whole collection online.
 
 Projects that need a backend live in their own root-level folder and deploy as their own Vercel project — see [Deployments](#deployments).
 
@@ -10,6 +10,7 @@ Projects that need a backend live in their own root-level folder and deploy as t
 
 | Project | Description | Stack | Status |
 |---------|-------------|-------|--------|
+| [billet](./showcase/apps/billet/) | Rent splitter for rooms that aren't equal, so that nobody would rather swap. Each housemate spreads the rent across the rooms by what they're worth to them; the Hungarian algorithm assigns rooms and a from-scratch simplex LP finds the envy-free prices that lift the worst-off person highest (maximin). Cent rounding by largest remainder, a swap table showing no envy, and equal-split and by-area baselines with theirs. Harmony mode plays Su's Sperner's-lemma method for three people by passing a phone round a triangle of prices, and flags when the free-room assumption breaks. A headless bench checks against brute force, random walks and five mesh finenesses | Vanilla JS · Simplex LP · SVG · ES Modules | ✅ Complete |
 | [offcut](./showcase/apps/offcut/) | Type two words and the first is cut into pieces that rearrange into the second, only slid and turned, with nothing left over. It carries out the Wallace–Bolyai–Gerwien proof on any words, drawings or shapes: trace to polygons, slice into trapezoids, turn each into a rectangle, recut to a common height, and join into a ribbon that every shape of that area shares. A seven-stop timeline, pieces coloured by ribbon position, hover to see a piece in both shapes, a numbered SVG puzzle and share links. A headless audit on 220 random polygons and an independent bitmap-and-clipping check confirm exact tilings. Built by two agents in parallel | Vanilla JS · Canvas 2D · Web Workers · ES Modules | ✅ Complete |
 | [still-life](./showcase/apps/still-life/) | A stealth game in which every frame is random noise: a grid of fair coins where a thing is a patch of noise that moves differently from its surroundings. Shapes exist only between frames, so pausing empties the screen and a screenshot is static. Anything at rest is invisible, to you and to the seekers. Glass walls appear when bumped, rivers hide what drifts with them, and on the last level the ground itself moves. Pause prints the share of light cells inside and outside things; a note mode makes a message that can be read but not photographed. A headless audit tests frames at 4σ and a bot clears every level. Built by two agents in parallel | Vanilla JS · Canvas 2D · Web Audio API · ES Modules | ✅ Complete |
 | [hatful](./showcase/apps/hatful/) | Secret Santa and gift-swap name drawer that shows the draw is fair. A bitmask DP counts every draw the rules allow and samples one uniformly. The ban grid is also a heat map of the exact chance of each pair, with a secrecy score and leak warnings. Any-draw, no-swap and one-big-loop modes, and a Hall violator named when the rules are impossible. Each slip travels AES-GCM encrypted in its own link, optionally behind a PIN, with no server. A seal ties all slips to one draw, and an exported envelope re-runs it from its seed. A headless bench checks counts against brute force and uniformity by χ² | Vanilla JS · Web Crypto · SVG · ES Modules | ✅ Complete |
@@ -105,6 +106,7 @@ deploying one never touches the other.
 | **evens** | `showcase/apps/evens` | [Evens](./showcase/apps/evens/) on its own URL (it is also in the showcase) | nothing — static, no build |
 | **heard** | `showcase/apps/heard` | [Heard](./showcase/apps/heard/) on its own URL (it is also in the showcase) | nothing — static, no build |
 | **hatful** | `showcase/apps/hatful` | [Hatful](./showcase/apps/hatful/) on its own URL (it is also in the showcase) | nothing — static, no build |
+| **billet** | `showcase/apps/billet` | [Billet](./showcase/apps/billet/) on its own URL (it is also in the showcase) | nothing — static, no build |
 
 Capsa is behind a shared sign-in (one credential for players, one for an admin
 who can change it). The gate is enforced server-side — every room endpoint

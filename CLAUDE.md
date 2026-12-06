@@ -93,6 +93,7 @@ Rules:
 | evens | `showcase/apps/evens` | static, its own URL for the Evens app; also served inside the showcase |
 | heard | `showcase/apps/heard` | static, its own URL for the Heard app; also served inside the showcase |
 | hatful | `showcase/apps/hatful` | static, its own URL for the Hatful app; also served inside the showcase |
+| billet | `showcase/apps/billet` | static, its own URL for the Billet app; also served inside the showcase |
 | capsa | `capsa` | needs `KV_REST_API_URL` + `KV_REST_API_TOKEN` (Upstash Redis); optional `CAPSA_PLAYER_PASSWORD` / `CAPSA_ADMIN_PASSWORD` seed the sign-in |
 
 ## Rules for adding a new project
@@ -193,7 +194,7 @@ ES modules require an HTTP server — `file://` URLs will not work.
 
 ## Current projects
 
-`showcase/data/projects.js` is the authoritative list — 81 projects. All but one
+`showcase/data/projects.js` is the authoritative list — 82 projects. All but one
 live under `showcase/apps/`, and most are static sites launchable straight from
 the showcase. The exceptions:
 
