@@ -17,10 +17,10 @@ const shot = async (url, file, opts = {}, act) => {
 };
 await shot('', 'split', { full: true });
 await shot('?view=harmony&demo=3', 'harmony-ask', {}, async (p) => {
-  for (let k = 0; k < 4; k++) { await p.click('#h-panel button.primary'); await p.click('#h-panel .choice:not([disabled]) >> nth=0'); }
-  await p.click('#h-panel button.primary');
+  for (let k = 0; k < 4; k++) { await p.click('#h-panel .btn.primary'); await p.click('#h-panel .choice:not([disabled]) >> nth=0'); }
+  await p.click('#h-panel .btn.primary');
 });
-await shot('?view=harmony&demo=3&sim=1&n=16', 'harmony-sim', {}, async (p) => { await p.waitForSelector('#h-panel .card-h', { timeout: 20000 }); });
+await shot('?view=harmony&demo=3&sim=1&n=16', 'harmony-sim', {}, async (p) => { await p.waitForSelector('#h-panel .sec-h', { timeout: 20000 }); });
 await shot('', 'compare-area', {}, async (p) => {
   await p.click('#fromArea');
   await p.fill('#bids tbody tr:nth-child(2) td:nth-child(2) input', '1400');
