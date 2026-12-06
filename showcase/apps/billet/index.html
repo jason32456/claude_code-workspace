@@ -5,116 +5,121 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Billet — fair rent for unequal rooms</title>
 <meta name="description" content="Decide who gets which room and what each room costs so that nobody would rather swap.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='3' fill='%23b4532a'/%3E%3Cpath d='M3 16h26M16 3v26' stroke='%23f6efe3' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='3' fill='%231c2530'/%3E%3Cpath d='M3 16h26M16 3v26' stroke='%23ffffff' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f3f5f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12171d" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="vendor/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to the split</a>
 <header class="top">
-  <div class="brand">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="3"/><path d="M3 16h26M16 3v26"/></svg>
-    <div><h1>Billet</h1><p>Fair rent for rooms that aren't equal</p></div>
-  </div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-view="split" aria-selected="true">Split</button>
-    <button role="tab" data-view="harmony" aria-selected="false">Harmony</button>
-    <button role="tab" data-view="how" aria-selected="false">How it works</button>
+  <h1 class="wordmark">Billet<small>Fair rent for rooms that aren’t equal</small></h1>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" id="tab-split" aria-controls="view-split" data-view="split" aria-selected="true">Split</button>
+    <button role="tab" id="tab-harmony" aria-controls="view-harmony" data-view="harmony" aria-selected="false" tabindex="-1">Harmony</button>
+    <button role="tab" id="tab-how" aria-controls="view-how" data-view="how" aria-selected="false" tabindex="-1">How it works</button>
   </nav>
   <div class="actions">
-    <button id="share" class="ghost">Copy link</button>
-    <button id="summary" class="ghost">Copy summary</button>
-    <button id="theme" class="ghost icon" aria-label="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+    <button id="share" class="btn">Copy link</button>
+    <button id="summary" class="btn">Copy summary</button>
+    <button id="theme" class="btn icon" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
   </div>
 </header>
 
-<main>
-  <section id="view-split" class="view">
+<main id="main">
+  <div id="view-split" class="view" role="tabpanel" aria-labelledby="tab-split">
     <div class="col">
-      <div class="card">
-        <div class="card-h"><h2>The house</h2><button id="demo" class="link">Load demo</button></div>
+      <section aria-labelledby="h-house">
+        <div class="sec-h"><h2 id="h-house">The house</h2><button id="demo" class="btn quiet">Load the demo house</button></div>
         <div class="rent-row">
-          <label>Total rent
-            <span class="money-in"><input id="sym" maxlength="3" aria-label="Currency symbol"><input id="rent" type="number" min="0" step="0.01" inputmode="decimal"></span>
+          <label class="field" for="rent">Total rent each month
+            <span class="money-in"><input id="sym" name="currency" maxlength="3" aria-label="Currency symbol" autocomplete="off" spellcheck="false"><input id="rent" name="rent" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off"></span>
           </label>
-          <label class="check"><input type="checkbox" id="nonneg"> No negative prices</label>
+          <label class="check"><input type="checkbox" id="nonneg" name="nonneg"> No negative prices</label>
         </div>
-        <div id="rooms" class="rooms"></div>
+        <div class="grid-wrap"><table id="rooms" class="rooms"></table></div>
         <div class="row-btns">
-          <button id="add" class="ghost">+ Room and person</button>
-          <button id="remove" class="ghost">− Remove last</button>
+          <button id="add" class="btn">Add a room and a person</button>
+          <button id="remove" class="btn">Remove the last room</button>
         </div>
-      </div>
-      <div class="card">
-        <div class="card-h"><h2>What is each room worth to you?</h2></div>
-        <p class="hint">Each person splits the whole rent across the rooms by how much they'd pay for each. Rows that don't add up are scaled to fit.</p>
+      </section>
+      <section aria-labelledby="h-bids">
+        <h2 id="h-bids">What is each room worth to you?</h2>
+        <p class="hint">Each person splits the whole rent across the rooms by what they would pay for each. Rows that don’t add up to the rent are scaled to fit. The outlined cell is the room that person gets.</p>
         <div class="grid-wrap"><table id="bids" class="bids"></table></div>
         <div class="row-btns">
-          <button id="scaleAll" class="ghost">Scale every row to rent</button>
-          <button id="fromArea" class="ghost">Reset rows to area</button>
+          <button id="scaleAll" class="btn">Scale every row to the rent</button>
+          <button id="fromArea" class="btn">Reset every row to floor area</button>
         </div>
-      </div>
+      </section>
     </div>
-    <div class="col">
-      <div class="card result">
-        <div class="card-h"><h2>The split</h2><span id="verdict" class="verdict"></span></div>
-        <div id="cards" class="person-cards"></div>
+    <div class="col result-col">
+      <section aria-labelledby="h-plan">
+        <h2 id="h-plan" class="sr-only" hidden>The split</h2>
+        <div class="sheet">
+          <svg id="plan" viewBox="0 0 800 500" role="img" aria-labelledby="plan-title"><title id="plan-title">Floor plan with each room’s tenant and price</title></svg>
+          <dl class="title-block" id="title-block" aria-live="polite"></dl>
+        </div>
         <p id="note" class="note"></p>
-      </div>
-      <div class="card">
-        <div class="card-h"><h2>Would anyone swap?</h2></div>
-        <p class="hint">Row person's gain from taking the column person's room at its price. Anything above zero is envy.</p>
+      </section>
+      <section aria-labelledby="h-envy">
+        <h2 id="h-envy">Would anyone swap?</h2>
+        <p class="hint">What the person in each row would gain by taking the room in each column at its price. Anything above zero is envy, marked in red.</p>
         <div class="grid-wrap"><table id="envy" class="envy"></table></div>
-      </div>
-      <div class="card">
-        <div class="card-h"><h2>Against the usual rules</h2></div>
+      </section>
+      <section aria-labelledby="h-compare">
+        <h2 id="h-compare">Against the usual rules</h2>
+        <p class="hint">Each rule gets the best room assignment for its own prices.</p>
         <div class="grid-wrap"><table id="compare" class="compare"></table></div>
-      </div>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <section id="view-harmony" class="view" hidden>
-    <div class="col wide">
-      <div class="card tri-card">
-        <svg id="tri" viewBox="0 0 600 540" role="img" aria-label="Price triangle"></svg>
+  <div id="view-harmony" class="view" role="tabpanel" aria-labelledby="tab-harmony" hidden>
+    <div class="col">
+      <div class="sheet tri-sheet">
+        <svg id="tri" viewBox="0 0 600 540" role="img" aria-label="Triangle of price lists, with the questions asked so far"></svg>
         <div id="legend" class="legend"></div>
       </div>
     </div>
     <div class="col">
-      <div class="card">
-        <div class="card-h"><h2>Rental harmony</h2></div>
-        <p class="hint">No numbers to make up. Billet names a price for each room and asks one person which room they'd take. Every corner of the triangle is a different set of prices. Sperner's lemma guarantees a small cell where all three people pick different rooms, and Billet walks to it asking only the questions on the way.</p>
+      <section aria-labelledby="h-harmony">
+        <h2 id="h-harmony">Rental harmony</h2>
+        <p class="hint">No numbers to make up. Billet names a price for each room and asks one person which room they’d take. Every point of the triangle is a different price list. Sperner’s lemma guarantees a small cell where all three people pick different rooms, and Billet walks to it, asking only the questions on the way.</p>
         <div id="h-setup"></div>
-        <label class="slider">Fineness <input id="mesh" type="range" min="2" max="16" value="6"><output id="meshOut">6</output></label>
-        <label class="check"><input type="checkbox" id="simulate"> Answer from the bids (watch it converge)</label>
-        <div class="row-btns"><button id="restart" class="ghost">Start over</button><button id="refine" class="ghost">Twice as fine</button></div>
-      </div>
-      <div class="card" id="h-panel"></div>
+        <label class="slider" for="mesh">Fineness <input id="mesh" name="mesh" type="range" min="2" max="16" value="6"><output id="meshOut" for="mesh">6</output></label>
+        <label class="check"><input type="checkbox" id="simulate" name="simulate"> Answer from the bids and watch it converge</label>
+        <div class="row-btns"><button id="restart" class="btn">Start over</button><button id="refine" class="btn">Make it twice as fine</button></div>
+      </section>
+      <section id="h-panel" aria-live="polite"></section>
     </div>
-  </section>
+  </div>
 
-  <section id="view-how" class="view prose" hidden>
-    <div class="card">
-      <h2>What "fair" means here</h2>
-      <p>A split is <b>envy-free</b> when, at the prices set, every person likes their own room at its price at least as much as any other room at that room's price. If it holds, nobody can point at someone else's deal and say they'd rather have it.</p>
+  <div id="view-how" class="view prose" role="tabpanel" aria-labelledby="tab-how" hidden>
+    <article>
+<h2>What “fair” means here</h2>
+      <p>A split is <b>envy-free</b> when, at the prices set, every person likes their own room at its price at least as much as any other room at that room’s price. If it holds, nobody can point at someone else’s deal and say they’d rather have it.</p>
       <h3>1. Who gets which room</h3>
       <p>Each person spreads the whole rent across the rooms. Billet gives out rooms to make the total of those numbers as large as possible, using the Hungarian algorithm. It is a theorem (Svensson 1983; Alkan, Demange &amp; Gale 1991) that this assignment, and only an assignment that maximises the total, can always be priced without envy.</p>
       <h3>2. What each room costs</h3>
       <p>Usually many price lists are envy-free. Billet solves a linear programme for the one that makes the <b>worst-off person as well off as possible</b>, the maximin rule that Gal, Mash, Procaccia &amp; Zick found people judged fairest:</p>
       <pre>maximise t
 subject to  v_i(own room) − p(own room) ≥ t                for every person i
-            v_i(own) − p(own) ≥ v_i(j's room) − p(j's room)   for every pair i, j
+            v_i(own) − p(own) ≥ v_i(j’s room) − p(j’s room)   for every pair i, j
             Σ p = rent          (and p ≥ 0 if you tick the box)</pre>
       <p>The simplex solver is written from scratch. Prices are then rounded to the cent with the leftover cents given by largest remainder, and the envy check is re-run on the rounded figures.</p>
       <h3>3. Harmony mode</h3>
-      <p>Francis Su's 1999 method needs no numbers at all, only "which room would you take at these prices?". Every point of the triangle is a price list for the three rooms. The triangle is cut into small cells whose corners belong to the three people in turn, and each corner is labelled with the room its owner picks there. Sperner's lemma says some small cell has all three rooms. That means three people at nearly the same prices, each wanting a different room. Billet finds it by following "doors" (edges labelled with two chosen rooms) in from the edge of the triangle.</p>
-      <p>It relies on one assumption: <b>anyone offered a free room takes it</b>, so questions along the edges are answered for you. Real people sometimes break it (paying $600 for a room you love can beat a free cupboard). When "answer from the bids" is on, Billet checks this and says when the result leans on an answer that person wouldn't have given.</p>
-      <h3>What it can't do</h3>
+      <p>Francis Su’s 1999 method needs no numbers at all, only “which room would you take at these prices?”. Every point of the triangle is a price list for the three rooms. The triangle is cut into small cells whose corners belong to the three people in turn, and each corner is labelled with the room its owner picks there. Sperner’s lemma says some small cell has all three rooms. That means three people at nearly the same prices, each wanting a different room. Billet finds it by following “doors” (edges labelled with two chosen rooms) in from the edge of the triangle.</p>
+      <p>It relies on one assumption: <b>anyone offered a free room takes it</b>, so questions along the edges are answered for you. Real people sometimes break it (paying $600 for a room you love can beat a free cupboard). When “answer from the bids” is on, Billet checks this and says when the result leans on an answer that person wouldn’t have given.</p>
+      <h3>What it can’t do</h3>
       <p>No envy-free rent rule is strategy-proof: someone who knows the others' bids can sometimes shade their own to pay less. Bid what the rooms are really worth to you. The numbers stay in your browser and in the link you share.</p>
       <h3>Checked headlessly</h3>
-      <p><code>node scripts/bench.mjs</code> checks the Hungarian algorithm against brute force, checks that the LP prices are envy-free, sum to the rent and can't be beaten by a random walk inside the envy-free region, checks the cent rounding on 300 houses, and runs Harmony mode with simulated tenants at five finenesses.</p>
-    </div>
-  </section>
+      <p><code>node scripts/bench.mjs</code> checks the Hungarian algorithm against brute force, checks that the LP prices are envy-free, sum to the rent and can’t be beaten by a random walk inside the envy-free region, checks the cent rounding on 300 houses, and runs Harmony mode with simulated tenants at five finenesses.</p>
+    </article>
+  </div>
 </main>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button id="toast-act" type="button"></button></div>
 <script type="module" src="src/app.js"></script>
 </body>
 </html>

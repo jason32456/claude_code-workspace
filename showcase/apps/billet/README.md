@@ -26,7 +26,8 @@ python3 -m http.server 8080
 # open http://localhost:8080
 ```
 
-No dependencies and no build step. The first run opens a four-room demo house.
+No build step. The one dependency is the Archivo variable font (OFL), vendored
+in `vendor/` so the page works offline. The first run opens a four-room demo house.
 `?demo=3&view=harmony` opens the three-room house in Harmony mode, and adding
 `&sim=1&n=16` answers from the bids on a 16-step triangle.
 
@@ -50,6 +51,20 @@ No dependencies and no build step. The first run opens a four-room demo house.
    automatically and compares the result with the bid solver.
 6. **Copy link** puts the whole house in the URL; **Copy summary** writes a
    plain-text result for a group chat. Nothing leaves the browser.
+
+## Design
+
+The page is a drawing sheet, not a dashboard. The result is drawn as a floor
+plan: the house is split recursively into rooms of the right areas, with a heavy
+outer wall, partition walls, a door swing on an interior wall, each tenant's
+hatch and the price lettered inside. A drafting title block under it holds the
+rent, the worst-off person, whether anyone would swap, and the rule used. Red is
+reserved for redline: it only ever marks envy. One typeface, Archivo, is used
+across its width axis: expanded and heavy for the wordmark and prices, condensed
+for drawing labels. Harmony tells rooms apart by shape (square, circle, triangle)
+and people by ring colour, so neither relies on colour alone. The only motion is
+in response to an action: prices count to their new value and a new answer pops
+onto the triangle, both off under `prefers-reduced-motion`.
 
 ## How it works
 
@@ -103,7 +118,9 @@ Neither mode is strategy-proof. No envy-free rent rule can be.
 
 ```
 index.html, style.css     the page
-src/app.js                UI: house editor, bids grid, results, Harmony triangle
+src/app.js                UI: house editor, bids grid, plan sheet, Harmony triangle
+src/plan.js               floor-plan layout by recursive area bisection
+vendor/archivo.woff2      Archivo variable font (OFL, see vendor/archivo-OFL.txt)
 src/hungarian.js          assignment
 src/simplex.js            LP solver
 src/solve.js              prices, rounding, envy, baselines
