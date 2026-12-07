@@ -126,6 +126,45 @@ Rules:
 8. **If the project needs a build to be viewable in a browser**, commit the built
    output (as `apps/apex-riders/dist/` does) and point `launchHref` at it. Otherwise
    the card silently loses its Launch button when the site is deployed.
+9. **Follow the design workflow below.** It is not optional polish; a project is
+   not done until it has been through it.
+
+## Design workflow (required for every project with a UI)
+
+Four project skills live in `.claude/skills/` and are part of building anything
+here. Load them with the Skill tool (or read the SKILL.md files directly if the
+tool is unavailable, e.g. in a subagent):
+
+| Skill | When | What it gives you |
+|---|---|---|
+| `frontend-design` | Before writing any CSS | Ground the look in the subject; a token plan; the calibration list of generated-design defaults to avoid |
+| `impeccable` | Throughout | Modes (Persuade / Operate / Read / Experience), the look-fix-look loop, critique / audit / polish / harden checklists |
+| `motion` | Whenever anything animates | Purposeful, compositor-only, interruptible motion; reduced-motion handling |
+| `web-design-guidelines` | Before committing | `references/checklist.md`: keyboard, forms, copy, layout, a11y, robustness |
+
+The steps, in order:
+
+1. **Mode and subject.** In the PRD, name the surface's mode and the subject's
+   world the design will draw from (materials, tools, vernacular).
+2. **Design plan in the PRD.** 4–6 named hex colours, typefaces and their roles,
+   an ASCII wireframe, and the one bold element the page spends its boldness on.
+   Check it against the calibration list in `frontend-design` and say what you
+   revised. No cream + terracotta, no identical-card kit, no middle-dot meta
+   strings, no all-caps eyebrows, unless the brief asks.
+3. **Fonts vendored locally.** Pick a typeface deliberately (not the system stack
+   by default). Get it with `npm pack @fontsource-variable/<family>` in the
+   scratchpad and copy the `latin` woff2 plus its OFL licence into the project's
+   `vendor/`. No CDN.
+4. **Build**, then **look**: screenshot desktop 1440×900, phone 390×844, light
+   and dark. Fix everything one look shows before looking again.
+5. **Critique** (`impeccable` critique checklist) and fix the top issues.
+6. **Audit** against `web-design-guidelines/references/checklist.md` and fix
+   every finding. Run the project's headless checks again afterwards.
+7. **Record it.** A short "Design" section in the project README: the direction,
+   the bold element, the typeface, and how colour and motion are used.
+
+`showcase/apps/billet/` is the worked example: a rent splitter drawn as an
+architect's sheet whose result is a floor plan.
 
 ## Taking screenshots (browser projects)
 
@@ -151,7 +190,11 @@ EOF
 ```
 
 WebGL projects need `--use-gl=swiftshader --enable-unsafe-swiftshader` in the
-launch args.
+launch args. Keep the capture script in the project as `scripts/screens.mjs`, and
+include a dark-mode shot (`colorScheme: 'dark'` on the context) and a phone shot
+(390×844) alongside the desktop ones, since step 4 of the design workflow needs
+them anyway. From a project folder, `createRequire(import.meta.url)('playwright')`
+with `NODE_PATH=$(npm root -g)` finds the preinstalled Playwright.
 
 Embed them in the project `README.md` as a side-by-side table right below the intro
 paragraph:
@@ -218,7 +261,12 @@ the showcase. The exceptions:
 - **After pushing `main`, confirm the deploy actually landed.** Pushing is not
   the same as shipping: check that the Vercel project built the new commit and
   that it went to **production**, not to a preview. A build listed against the
-  feature branch is a preview and does not update the live site.
+  feature branch is a preview and does not update the live site. Every static
+  app is live inside the `arcade` Vercel project
+  (`https://arcade-sigma-hazel.vercel.app/apps/<slug>/`); check that one's
+  production build for your merge commit. The Vercel connector in agent sessions
+  cannot create new projects (403), so a standalone per-app project has to be
+  created by the owner in the dashboard; say so rather than retrying.
 - **Commit often** with short, descriptive messages.
 - **No secrets** — never commit `.env` files or API keys.
 - Code comments only where the *why* is non-obvious. No docblocks, no task references.
