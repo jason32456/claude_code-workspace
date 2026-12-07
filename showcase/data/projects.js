@@ -23,6 +23,19 @@ export const CATEGORIES = ['Games', 'Simulations', 'Wellness', 'Tools', 'Finance
 // a build or server step of their own (they get a View button instead).
 export const projects = [
   {
+    slug: 'kerf',
+    name: 'Kerf',
+    tagline: 'Say what pieces you need and what the yard sells. Kerf says what to buy and where to cut, and proves nothing is cheaper',
+    description:
+      'A cut-list planner for anything sold in lengths: timber, dowel, pipe, aluminium bar. You list the pieces you need, the lengths the yard sells with the price of each, the offcuts already in the shed, the saw\u2019s blade width and the trim lost at each board end. Kerf minimises the bill, not the board count, uses the shed first because it is free, and models the kerf exactly: n pieces need n \u2212 1 cuts if they fill the board. Beside the price it prints the lowest price any plan could have. That bound is the linear-programming relaxation, solved by Gilmore\u2013Gomory column generation on a from-scratch simplex, with new patterns priced by an exact bounded-knapsack search. Small jobs get an exact memoised search over the remaining pieces; large ones round the LP, finish the remainder exactly and re-cut the most wasteful boards. When plan and bound meet it says proven cheapest, and when they don\u2019t it says by how much and no more. The result is a rack of pine boards drawn to scale with pencil labels, chalk-blue kerfs, hatched waste and offcuts marked keep, under a tape-measure ruler, beside what the usual buy-one-length-and-cut-longest-first approach would cost. Millimetres or inches with fractions, share links, a print sheet. A headless bench checks the plan against brute force over every set partition on 400 jobs, replays every board physically, finds 453 rolls for Chv\u00e1tal\u2019s paper-roll example and proves it, and reports honestly where the bound is not reached.',
+    stack: ['Vanilla JS', 'Column generation', 'Simplex LP', 'Knapsack branch-and-bound', 'SVG', 'ES Modules'],
+    category: 'Tools',
+    runType: 'static',
+    launchHref: 'apps/kerf/',
+    runCommand: 'cd showcase/apps/kerf && python -m http.server 8080',
+    screenshots: shots('kerf', ['bookshelf', 'garden-bed', 'rolls', 'table', 'too-long', 'dark', 'phone-plan']),
+  },
+  {
     slug: 'billet',
     name: 'Billet',
     tagline: 'Split the rent for rooms that aren\u2019t equal, so that nobody would rather swap',
