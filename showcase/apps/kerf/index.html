@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kerf — cut lists that prove they’re cheapest</title>
+<meta name="description" content="Say which pieces you need and which boards the yard sells. Kerf says what to buy, where to cut, and proves no plan costs less.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='10' width='28' height='12' rx='2' fill='%23ddb97c'/%3E%3Crect x='13' y='8' width='3' height='16' fill='%231f5bc8'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#e6e9e4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15191b" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="vendor/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/big-shoulders-stencil.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#plan">Skip to the plan</a>
+<header class="top">
+  <h1 class="wordmark">Kerf</h1>
+  <p class="tagline">Cut lists for timber, pipe and bar, with proof that nothing is cheaper.</p>
+  <div class="actions">
+    <label class="ex">
+      <span class="sr">Load an example</span>
+      <select id="example" name="example" autocomplete="off">
+        <option value="">Examples…</option>
+      </select>
+    </label>
+    <button id="share" class="btn" type="button">Copy link</button>
+    <button id="print" class="btn" type="button">Print</button>
+    <button id="theme" class="btn icon" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="layout">
+  <section class="job" aria-labelledby="job-h">
+    <div class="job-head">
+      <h2 id="job-h">The job</h2>
+      <fieldset class="units">
+        <legend class="sr">Units</legend>
+        <label><input type="radio" name="unit" value="mm" checked><span>mm</span></label>
+        <label><input type="radio" name="unit" value="in"><span>inches</span></label>
+      </fieldset>
+    </div>
+    <a class="jump" href="#plan" id="jump" hidden></a>
+
+    <div class="block">
+      <h3 id="pieces-h">Pieces you need</h3>
+      <table class="rows" aria-labelledby="pieces-h">
+        <thead><tr><th scope="col">Length</th><th scope="col">How many</th><th scope="col">Label</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
+        <tbody id="pieces"></tbody>
+      </table>
+      <p class="errs" id="pieces-err" aria-live="polite"></p>
+      <button class="btn add" type="button" data-add="pieces">Add a piece</button>
+    </div>
+
+    <div class="block">
+      <h3 id="yard-h">At the yard</h3>
+      <p class="hint" id="yard-hint">Lengths you can buy, and the price of each. Leave every price empty to use the least length instead.</p>
+      <table class="rows" aria-labelledby="yard-h" aria-describedby="yard-hint">
+        <thead><tr><th scope="col">Length</th><th scope="col">Price each</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
+        <tbody id="yard"></tbody>
+      </table>
+      <p class="errs" id="yard-err" aria-live="polite"></p>
+      <button class="btn add" type="button" data-add="yard">Add a length</button>
+    </div>
+
+    <div class="block">
+      <h3 id="shed-h">In the shed</h3>
+      <p class="hint" id="shed-hint">Boards you already have. They cost nothing, so Kerf uses them first.</p>
+      <table class="rows" aria-labelledby="shed-h" aria-describedby="shed-hint">
+        <thead><tr><th scope="col">Length</th><th scope="col">How many</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
+        <tbody id="shed"></tbody>
+      </table>
+      <p class="errs" id="shed-err" aria-live="polite"></p>
+      <button class="btn add" type="button" data-add="shed">Add a board you have</button>
+    </div>
+
+    <div class="block saw">
+      <h3>The saw</h3>
+      <div class="saw-grid">
+        <label for="kerf">Blade width (kerf)<input id="kerf" name="kerf" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="saw-err"></label>
+        <label for="trim">Trim each end<input id="trim" name="trim" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="saw-err"></label>
+        <label for="keep">Keep offcuts from<input id="keep" name="keep" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="saw-err"></label>
+        <label for="cur">Currency<input id="cur" name="currency" maxlength="3" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <p class="errs" id="saw-err" aria-live="polite"></p>
+    </div>
+    <div class="block newjob">
+      <button class="btn quiet" type="button" id="clear">Start a new job</button>
+    </div>
+  </section>
+
+  <section class="plan" id="plan" aria-labelledby="plan-h" tabindex="-1">
+    <h2 id="plan-h" class="sr">The plan</h2>
+    <div id="summary" class="summary" aria-live="polite"></div>
+    <div id="rack" class="rack"></div>
+    <div id="after" class="after"></div>
+  </section>
+
+  <section class="how" aria-labelledby="how-h">
+    <h2 id="how-h">How Kerf knows it’s the cheapest</h2>
+    <div class="how-cols">
+      <p>Every plan is a set of <em>patterns</em>: one board of some length, and the pieces cut from it. Kerf counts the saw’s kerf between pieces and the trim at each end, so a pattern fits only if it would really fit.</p>
+      <p>Allow a pattern to be used a fraction of a time, say 2.5 boards, and the cheapest mix can be found exactly by linear programming. Kerf solves it by column generation: it asks, at the current prices the LP puts on each piece, whether some board could hold pieces worth more than the board costs, and adds that pattern until none can. Real plans can only use whole boards, so none can cost less than this.</p>
+      <p>Then Kerf looks for a whole-board plan: an exact search on small jobs, and on large ones rounding the fractional answer and re-cutting the worst boards. When the plan’s price meets the bound, it is the cheapest possible. When it doesn’t, Kerf says by how much it might be over. It never claims more than it can show.</p>
+    </div>
+    <p class="how-stats" id="how-stats"></p>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
