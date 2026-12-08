@@ -23,6 +23,19 @@ export const CATEGORIES = ['Games', 'Simulations', 'Wellness', 'Tools', 'Finance
 // a build or server step of their own (they get a View button instead).
 export const projects = [
   {
+    slug: 'adret',
+    name: 'Adret',
+    tagline: 'Draw your garden from above and see how many hours of sun every patch of ground gets, month by month',
+    description:
+      'A sun-hours planner for a garden. Draw the plot from above: the house, the shed, the fences, the trees, the beds you are thinking of digging. Give the latitude and which way is north. For the 21st of every month Adret walks the sun across the sky in six-minute steps of sun time and casts every object onto a 25 cm grid as an exact shape: a building is the convex hull of its footprint and the footprint moved h\u00b7cot(altitude) away from the sun, a wall a parallelogram, and an ellipsoidal canopy an exact ellipse. Deciduous trees are in leaf by season and hemisphere, and dappled shade counts as part sun. The result is a planting plan on tracing film over a moss-to-marigold sun map, cut by hand-lettered contour lines at 2, 4, 6, 8 and 10 hours. Pick a month, the growing season or the whole year; drag the sun to see the shadows at any moment; click a spot to read its hours for every month; get each bed\u2019s band (full sun, part sun, part shade, shade) and what grows there; pick a plant and the ground where it would get enough light is outlined. A headless bench checks the sun against solstice, equinox and sunrise-azimuth geometry and compares the polygon shadows with an independent 3D ray-march on 368,640 cells, with none disagreeing. Share links, undo, offline.',
+    stack: ['Vanilla JS', 'Solar geometry', 'Shadow polygons', 'Marching squares', 'Web Workers', 'SVG', 'ES Modules'],
+    category: 'Tools',
+    runType: 'static',
+    launchHref: 'apps/adret/',
+    runCommand: 'cd showcase/apps/adret && python -m http.server 8080',
+    screenshots: shots('adret', ['london', 'shadows', 'tomatoes', 'phoenix', 'dark', 'phone', 'phone-report']),
+  },
+  {
     slug: 'kerf',
     name: 'Kerf',
     tagline: 'Say what pieces you need and what the yard sells. Kerf says what to buy and where to cut, and proves nothing is cheaper',
