@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Limner — paint by numbers from your own paints</title>
+<meta name="description" content="Turn a photo into a paint-by-numbers template, with a recipe for every colour mixed from the tubes you already own.">
+<meta name="theme-color" content="#EDEFEA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15181D" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="vendor/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23EDEFEA'/%3E%3Cpath d='M4 22 C10 12 18 26 28 10' stroke='%237D98B9' stroke-width='2' fill='none'/%3E%3Ctext x='9' y='15' font-size='9' font-family='sans-serif' font-weight='700' fill='%231C3F73'%3E3%3C/text%3E%3Ctext x='19' y='27' font-size='9' font-family='sans-serif' font-weight='700' fill='%231C3F73'%3E7%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the board</a>
+<header class="top">
+  <div class="brand">
+    <h1>Limner</h1>
+    <p>Turn a photo into a paint-by-numbers kit, mixed from the paints you own.</p>
+  </div>
+  <div class="actions">
+    <label class="btn primary" for="file">Open a photo</label>
+    <input id="file" type="file" accept="image/*" class="visually-hidden">
+    <label class="sel"><span class="visually-hidden">Sample scene</span>
+      <select id="demo" name="demo" autocomplete="off">
+        <option value="">Try a sample…</option>
+        <option value="dusk">Dusk over the hills</option>
+        <option value="pears">Pears on a cloth</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="stage" aria-label="Board">
+    <div class="viewbar">
+      <div role="tablist" aria-label="View" class="tabs" id="tabs">
+        <button role="tab" id="tab-colour" aria-controls="board" aria-selected="true" data-view="colour">Colour</button>
+        <button role="tab" id="tab-template" aria-controls="board" aria-selected="false" tabindex="-1" data-view="template">Template</button>
+        <button role="tab" id="tab-paint" aria-controls="board" aria-selected="false" tabindex="-1" data-view="paint">Paint it</button>
+      </div>
+      <div class="zoom" aria-label="Zoom">
+        <button class="icon" id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg></button>
+        <output id="zoomLevel" aria-live="polite">100%</output>
+        <button class="icon" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10"/></svg></button>
+        <button class="ghost" id="photoBtn" aria-pressed="false">Hold for photo</button>
+      </div>
+    </div>
+    <div class="easel">
+      <div class="progress" id="progress" hidden><span></span></div>
+      <div id="board" class="board" role="tabpanel" aria-labelledby="tab-colour" tabindex="0">
+        <div class="board-window" id="window">
+          <div class="surface" id="surface">
+            <canvas id="fill"></canvas>
+            <div id="flash" class="flash"></div>
+            <svg id="lines" class="lines" aria-hidden="true"></svg>
+            <img id="photo" class="photo" alt="" hidden>
+          </div>
+        </div>
+        <div class="drop" id="drop" hidden><p>Drop the photo to make a kit from it</p></div>
+      </div>
+    </div>
+    <div class="statusbar">
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <button class="btn" id="fillAll" hidden></button>
+    </div>
+  </section>
+
+  <aside class="controls" aria-label="Settings">
+    <h2>The kit</h2>
+    <div class="field">
+      <label for="k">Colours <output id="kOut" for="k"></output></label>
+      <input type="range" id="k" name="k" min="4" max="30" step="1" value="14">
+    </div>
+    <div class="field">
+      <label for="detail">Smallest region <output id="detailOut" for="detail"></output></label>
+      <input type="range" id="detail" name="detail" min="1" max="10" step="1" value="5">
+      <p class="hint">Bigger regions are quicker to paint. Anything smaller is merged into its nearest neighbour.</p>
+    </div>
+    <div class="field">
+      <label for="smooth">Outline smoothing <output id="smoothOut" for="smooth"></output></label>
+      <input type="range" id="smooth" name="smooth" min="0" max="3" step="1" value="2">
+    </div>
+    <div class="field">
+      <label for="size">Canvas</label>
+      <div class="row">
+        <select id="size" name="size" autocomplete="off">
+          <option value="21x29.7">A4, 21 × 29.7 cm</option>
+          <option value="30x40">30 × 40 cm</option>
+          <option value="40x50" selected>40 × 50 cm</option>
+          <option value="50x70">50 × 70 cm</option>
+          <option value="custom">Custom size</option>
+        </select>
+      </div>
+      <div class="row custom" id="customSize" hidden>
+        <label><span class="visually-hidden">Width in cm</span><input id="cw" name="cw" type="number" inputmode="decimal" min="10" max="200" step="1" value="40" autocomplete="off"></label>
+        <span aria-hidden="true">×</span>
+        <label><span class="visually-hidden">Height in cm</span><input id="ch" name="ch" type="number" inputmode="decimal" min="10" max="200" step="1" value="50" autocomplete="off"></label>
+        <span>cm</span>
+      </div>
+      <p class="hint" id="cropNote"></p>
+    </div>
+
+    <h2 id="boxH">Your paint box</h2>
+    <p class="hint">Untick what you don’t own. Every number gets a recipe from what’s left.</p>
+    <ul class="tubes" id="tubes" aria-labelledby="boxH"></ul>
+    <form class="addtube" id="addTube">
+      <label for="tubeColor" class="visually-hidden">Colour of the new tube</label>
+      <input type="color" id="tubeColor" name="tubeColor" value="#2E7D6B">
+      <label for="tubeName" class="visually-hidden">Name of the new tube</label>
+      <input type="text" id="tubeName" name="tubeName" placeholder="Add a tube, e.g. Cobalt teal" autocomplete="off" spellcheck="false" maxlength="40">
+      <button class="btn" type="submit">Add</button>
+    </form>
+    <div class="field check">
+      <input type="checkbox" id="mixed" name="mixed">
+      <label for="mixed">Paint as mixed
+        <span class="hint">Shows the colours your tubes will really make, and merges numbers that mix the same.</span></label>
+    </div>
+    <div class="field">
+      <label for="cover">Paint per 100 cm², two coats</label>
+      <div class="row"><input id="cover" name="cover" type="number" inputmode="decimal" min="0.2" max="10" step="0.1" value="1.2" autocomplete="off"><span>ml</span></div>
+    </div>
+
+    <h2>Take it with you</h2>
+    <div class="exports">
+      <button class="btn" id="dlSvg">Download template (SVG)</button>
+      <button class="btn" id="dlPng">Download colour picture (PNG)</button>
+      <button class="btn" id="print">Print template and key</button>
+    </div>
+  </aside>
+
+  <section class="shelf" aria-labelledby="potsH">
+    <div class="shelf-head">
+      <h2 id="potsH">The pots</h2>
+      <p class="hint" id="potsHint">Pick a pot to see where it goes.</p>
+    </div>
+    <ol class="pots" id="pots"></ol>
+  </section>
+
+  <section class="how" aria-labelledby="howH">
+    <h2 id="howH">How it works, and what it can’t do</h2>
+    <div class="how-cols">
+      <p>The photo is cropped to your canvas and shrunk to about 560 pixels on the long side. A light edge-keeping blur in OKLab takes out texture, then k-means picks the colours. Regions smaller than the size you set are given to whichever neighbour is closest in colour, smallest first. Then any region too thin to hold a printed number at your canvas size is merged the same way. Outlines follow the pixel edges between regions and are smoothed with the ends of each line pinned, so neighbours share exactly one line. Each number sits at the point furthest from its region’s edge.</p>
+      <p>Recipes come from trying every tube on its own, every pair and every three-tube mix in whole parts up to twenty, under a three-band Kubelka–Munk model with a tinting strength for each tube. It’s a model, not a spectrometer. Real paints differ by brand and batch, and phthalos are stronger than any number can say. Mix a dab and compare it with the lid before you fill a region. Millilitres assume thin acrylic in two coats; change the figure above if you paint thicker.</p>
+    </div>
+  </section>
+</main>
+
+<div id="printArea" class="print-area" aria-hidden="true"></div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

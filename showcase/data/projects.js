@@ -23,6 +23,19 @@ export const CATEGORIES = ['Games', 'Simulations', 'Wellness', 'Tools', 'Finance
 // a build or server step of their own (they get a View button instead).
 export const projects = [
   {
+    slug: 'limner',
+    name: 'Limner',
+    tagline: 'Turn a photo into a paint-by-numbers kit, and mix every number from the tubes you already own',
+    description:
+      'A paint-by-numbers maker. Drop in a photo and Limner crops it to your canvas, flattens texture with an edge-keeping bilateral filter in OKLab, picks the colours by k-means++ on a weighted colour histogram, and turns the result into regions you can paint: anything smaller than the size you set, or too thin to hold a 2.6 mm numeral at your canvas size, is merged into its nearest-coloured neighbour, smallest first, by union-find over the region graph. Outlines are traced on the pixel-corner lattice, chained between junctions and smoothed with the ends pinned, so two neighbours always share one line, and each number sits at its region\u2019s pole of inaccessibility. Then it answers the question free templates skip: how do I make colour 7? Tick the tubes in your paint box (or add your own) and every number gets a recipe in whole parts, found by trying every single tube, pair and triple up to twenty parts under a three-band Kubelka\u2013Munk mixing model with a tinting strength per tube, graded by its OKLab error. Paint as mixed snaps the palette to what your tubes can really make before the regions are built, and merges numbers that mix the same. Each pot shows its share of the canvas and the millilitres you need for the size you chose. Paint it fills regions on screen with zoom and pinch, refusing the wrong number. Exports a true-size SVG template, a colour PNG and a printed key. A headless bench checks region invariants, single-traced outlines and the mixing model on random images.',
+    stack: ['Vanilla JS', 'OKLab k-means', 'Region merging', 'Kubelka\u2013Munk mixing', 'Web Workers', 'SVG', 'ES Modules'],
+    category: 'Tools',
+    runType: 'static',
+    launchHref: 'apps/limner/',
+    runCommand: 'cd showcase/apps/limner && python -m http.server 8080',
+    screenshots: shots('limner', ['dusk', 'template', 'paint', 'mixed', 'pears-pot', 'dark', 'phone']),
+  },
+  {
     slug: 'adret',
     name: 'Adret',
     tagline: 'Draw your garden from above and see how many hours of sun every patch of ground gets, month by month',
