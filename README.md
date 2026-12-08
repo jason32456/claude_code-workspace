@@ -111,7 +111,7 @@ deploying one never touches the other.
 | **hatful** | `showcase/apps/hatful` | [Hatful](./showcase/apps/hatful/) on its own URL (it is also in the showcase) | nothing — static, no build |
 | **billet** | `showcase/apps/billet` | [Billet](./showcase/apps/billet/) on its own URL (it is also in the showcase). Project not created yet: add it in the Vercel dashboard | nothing — static, no build |
 | **adret** | `showcase/apps/adret` | [Adret](./showcase/apps/adret/) on its own URL (it is also in the showcase). Project not created yet: add it in the Vercel dashboard | nothing — static, no build |
-| **limner** | `showcase/apps/limner` | [Limner](./showcase/apps/limner/) on its own URL (it is also in the showcase) | nothing — static, no build |
+| **limner** | `showcase/apps/limner` | [Limner](./showcase/apps/limner/) on its own URL (it is also in the showcase). Project not created yet: add it in the Vercel dashboard | nothing — static, no build |
 
 Capsa is behind a shared sign-in (one credential for players, one for an admin
 who can change it). The gate is enforced server-side — every room endpoint
