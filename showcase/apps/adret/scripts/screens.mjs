@@ -1,0 +1,43 @@
+// NODE_PATH=$(npm root -g) node scripts/screens.mjs  (with `python3 -m http.server 8098` running in this folder)
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const base = 'http://localhost:8098/';
+const browser = await chromium.launch();
+const errors = [];
+const phone = { vp: { width: 390, height: 844 }, ctx: { deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
+const shot = async (url, file, opts = {}, act) => {
+  const ctx = await browser.newContext({ viewport: opts.vp || { width: 1440, height: 900 }, deviceScaleFactor: 1, colorScheme: opts.dark ? 'dark' : 'light', reducedMotion: 'reduce', ...(opts.ctx || {}) });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(file + ': ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(file + ': ' + m.text()); });
+  await page.goto(base + url, { waitUntil: 'networkidle' });
+  await page.waitForSelector('#g-map image');
+  if (act) await act(page);
+  await page.waitForTimeout(600);
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (over > 0) errors.push(`${file}: page scrolls sideways by ${over}px`);
+  const nulls = await page.evaluate(() => document.body.innerText.match(/\b(null|undefined|NaN)\b/g));
+  if (nulls) errors.push(`${file}: stray ${nulls.join(', ')} in the page text`);
+  await page.screenshot({ path: `screenshots/${file}.png`, fullPage: !!opts.full });
+  await ctx.close();
+};
+await shot('?example=london&probe=4.5,6', 'london');
+await shot('?example=london&view=m5&time=16', 'shadows');
+await shot('?example=melbourne&plant=Tomatoes', 'tomatoes');
+await shot('?example=phoenix&view=m11', 'phoenix', { full: true });
+await shot('?example=london', 'draw', {}, async (p) => {
+  await p.click('[data-tool=tree]');
+  const b = await p.locator('#plan').boundingBox();
+  await p.mouse.move(b.x + b.width * 0.55, b.y + b.height * 0.45);
+  await p.mouse.down();
+  await p.mouse.move(b.x + b.width * 0.62, b.y + b.height * 0.47, { steps: 5 });
+  await p.mouse.up();
+});
+await shot('?example=melbourne&view=m6&probe=8,15', 'dark', { dark: true });
+await shot('?example=london', 'phone', phone);
+await shot('?example=london&probe=4.5,6', 'phone-report', { ...phone, full: true });
+await shot('?example=melbourne', 'phone-dark', { ...phone, dark: true });
+await shot('?example=blank', 'narrow', { vp: { width: 360, height: 780 }, full: true, ctx: { isMobile: true, hasTouch: true } });
+await browser.close();
+console.log(errors.length ? errors.join('\n') : 'no console errors');
+process.exit(errors.length ? 1 : 0);

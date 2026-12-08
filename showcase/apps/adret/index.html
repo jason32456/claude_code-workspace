@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Adret — where the sun lands in your garden</title>
+  <meta name="description" content="Draw your garden from above and see how many hours of direct sun every patch of ground gets, month by month.">
+  <meta name="theme-color" content="#E7ECEA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121816" media="(prefers-color-scheme: dark)">
+  <link rel="preload" href="vendor/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/architects-daughter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232E5A4C'/%3E%3Cpath d='M0 32 L16 12 L32 32Z' fill='%23F4B33D'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip" href="#plan-wrap">Skip to the plan</a>
+  <header class="top">
+    <div class="brand">
+      <h1 class="wordmark">Adret</h1>
+      <p class="lede">Where the sun lands in your garden</p>
+    </div>
+    <div class="top-actions">
+      <label class="ex"><span class="visually-hidden">Load an example</span>
+        <select id="example" name="example" autocomplete="off">
+          <option value="">Load an example…</option>
+        </select>
+      </label>
+      <button type="button" id="share" class="btn">Copy link</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="side" aria-label="Plan settings">
+      <section class="block tools-block" aria-labelledby="tools-h">
+        <h2 id="tools-h">Draw</h2>
+        <div class="tools" role="radiogroup" aria-label="Drawing tool" id="tools">
+          <button type="button" role="radio" data-tool="select" aria-checked="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 L15 11 L10 11.5 L12.5 17 L10.5 18 L8 12.5 L5 15Z"/></svg>Select <kbd>V</kbd></button>
+          <button type="button" role="radio" data-tool="building" aria-checked="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="11"/><path d="M3 9 L9 15 M3 13 L6 16 M7 5 L17 15 M11 5 L17 11 M15 5 L17 7"/></svg>Building <kbd>B</kbd></button>
+          <button type="button" role="radio" data-tool="wall" aria-checked="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15 L17 5" stroke-width="3"/></svg>Wall or fence <kbd>W</kbd></button>
+          <button type="button" role="radio" data-tool="tree" aria-checked="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 q3 0 3.5 2.5 q3 .5 2.5 3.5 q1.5 3 -1.5 4.5 q-.5 3 -4.5 2.5 q-3.5 1 -4.5 -2 q-3 -1.5 -1.5 -4.5 q-.5 -3 2.5 -3.5 q.5 -3 3.5 -3Z"/><circle cx="10" cy="10" r="1"/></svg>Tree <kbd>T</kbd></button>
+          <button type="button" role="radio" data-tool="bed" aria-checked="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="6" width="14" height="8" stroke-dasharray="2.5 1.5"/></svg>Bed <kbd>G</kbd></button>
+        </div>
+        <p class="hint" id="tool-hint">Drag a thing to move it. Click open ground to read that spot.</p>
+        <div class="row-btns">
+          <button type="button" class="btn quiet" id="undo" aria-keyshortcuts="Control+Z">Undo</button>
+          <button type="button" class="btn quiet" id="redo" aria-keyshortcuts="Control+Shift+Z">Redo</button>
+        </div>
+      </section>
+
+      <section class="block" id="inspector" aria-labelledby="insp-h" hidden>
+        <h2 id="insp-h">Selected</h2>
+        <div id="insp-fields"></div>
+        <button type="button" class="btn danger" id="delete">Delete</button>
+      </section>
+
+      <section class="block site-block" aria-labelledby="site-h">
+        <h2 id="site-h">Site</h2>
+        <div class="fields">
+          <label class="f wide"><span>Nearest city</span>
+            <select id="city" name="city" autocomplete="off"><option value="">Choose to set latitude…</option></select>
+          </label>
+          <label class="f"><span>Latitude</span>
+            <input id="lat" name="lat" type="number" inputmode="decimal" step="0.1" min="-89.9" max="89.9" autocomplete="off"><em>°</em>
+          </label>
+          <label class="f"><span>Plan-up faces</span>
+            <input id="north" name="north" type="number" inputmode="numeric" step="5" min="0" max="359" autocomplete="off"><em>°</em>
+          </label>
+          <label class="f"><span>Plot width</span>
+            <input id="pw" name="pw" type="number" inputmode="decimal" step="0.5" min="2" max="30" autocomplete="off"><em>m</em>
+          </label>
+          <label class="f"><span>Plot depth</span>
+            <input id="pd" name="pd" type="number" inputmode="decimal" step="0.5" min="2" max="30" autocomplete="off"><em>m</em>
+          </label>
+        </div>
+        <p class="hint">Latitude is negative south of the equator. Plan-up faces is the compass bearing of the top of the plan: 0 means north is up, 180 means south is up.</p>
+      </section>
+
+      <section class="block fit-block" aria-labelledby="fit-h">
+        <h2 id="fit-h">Where can it grow?</h2>
+        <label class="f wide"><span class="visually-hidden">Plant</span>
+          <select id="plant" name="plant" autocomplete="off"><option value="">Choose a plant…</option></select>
+        </label>
+        <p class="hint" id="fit-out" aria-live="polite">Outlines the ground that gets enough sun over the growing season.</p>
+      </section>
+    </aside>
+
+    <section class="stage" aria-label="Sun map">
+      <div class="months" role="radiogroup" aria-label="What the map shows" id="months"></div>
+      <div class="plan-wrap" id="plan-wrap" tabindex="-1">
+        <svg id="plan" class="plan" role="img" aria-labelledby="plan-title" xmlns="http://www.w3.org/2000/svg">
+          <title id="plan-title">Plan of the garden coloured by hours of direct sun</title>
+          <defs>
+            <pattern id="poche" width="0.35" height="0.35" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="0.35" height="0.35" class="poche-bg"/><line x1="0" y1="0" x2="0" y2="0.35" class="poche-line"/></pattern>
+            <pattern id="shade-hatch" width="0.22" height="0.22" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="0.22" class="hatch-line"/></pattern>
+          </defs>
+          <g id="g-map"></g>
+          <g id="g-contours"></g>
+          <g id="g-fit"></g>
+          <g id="g-shadows"></g>
+          <g id="g-objects"></g>
+          <g id="g-draft"></g>
+          <g id="g-chrome"></g>
+        </svg>
+        <p class="status" id="status" aria-live="polite"></p>
+      </div>
+      <div class="scrub">
+        <label class="sw"><input type="checkbox" id="show-shadows" name="show-shadows"> Shadows at</label>
+        <input type="range" id="time" name="time" min="0" max="24" step="0.05" value="10" aria-label="Sun time">
+        <output id="time-out" for="time">10:00</output>
+        <p class="hint scrub-note" id="scrub-note">Sun time: noon is when the sun is highest, not the clock.</p>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span>Shade</span><div class="ramp" id="ramp"></div><span>Full sun</span>
+      </div>
+
+      <div class="report">
+        <section class="block" aria-labelledby="beds-h">
+          <h2 id="beds-h">Beds over the growing season</h2>
+          <div class="table-wrap"><table id="beds">
+            <thead><tr><th scope="col">Bed</th><th scope="col">Direct sun a day</th><th scope="col">Light</th><th scope="col">Grows well</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <p class="hint" id="beds-empty" hidden>Draw a bed with the Bed tool to see what will grow in it.</p>
+        </section>
+        <section class="block" aria-labelledby="spot-h">
+          <h2 id="spot-h">This spot through the year</h2>
+          <div id="spot" aria-live="polite"><p class="hint">Click open ground on the plan to read it.</p></div>
+        </section>
+      </div>
+      <details class="about">
+        <summary>How Adret works out the sun</summary>
+        <p>For the 21st of each month it walks the sun across the sky in six-minute steps of sun time. At each step it casts every building, wall and canopy onto the ground: a building’s shadow is its footprint stretched away from the sun by its height times the cotangent of the sun’s altitude, and a canopy, treated as an ellipsoid, throws an exact ellipse. Each 25 cm square of ground adds up the time it spends in the sun. Buildings and walls block all of it; a tree blocks its density in leaf and a quarter when bare, so dappled shade counts as part sun.</p>
+        <p>It counts direct sun only: no clouds, no light bounced off walls, no slope. Deciduous trees are in full leaf May to October north of the equator (half in April and November), six months later in the south. The growing season is April to September in the north and October to March in the south.</p>
+      </details>
+    </section>
+  </main>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
