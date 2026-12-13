@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Riffle: an evening rise</title>
+<meta name="description" content="A 3D dry-fly fishing game. Cast a real line, mend it against the current, and get a fly to drift without drag over a rising trout.">
+<meta name="theme-color" content="#16211c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#dfe5d8" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="vendor/alegreya-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/vollkorn-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="main">
+<canvas id="river" aria-label="The river. Drag up to lift the rod into the back cast, drag down to cast forward." role="img"></canvas>
+</main>
+
+<header class="hud-top" id="hud-top" hidden>
+  <div class="when">
+    <p class="clock" id="clock">19:00</p>
+    <p class="hatch" id="hatch">Nothing much on the water</p>
+  </div>
+  <div class="tools">
+    <button class="tool" id="b-view" type="button" aria-label="Switch to the high bank view" title="View (V)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-9 4 5 3-3 5 7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="tool" id="b-sound" type="button" aria-label="Turn sound off" aria-pressed="true" title="Sound (M)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="wave" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <button class="tool" id="b-pause" type="button" aria-label="Pause" title="Pause (P)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <button class="tool text" id="b-end" type="button">End the evening</button>
+  </div>
+</header>
+
+<p class="coach" id="coach" hidden></p>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<p class="sr-only" id="announce" aria-live="assertive"></p>
+
+<section class="flybox" id="flybox" aria-label="Fly box" hidden>
+  <div class="tray" role="radiogroup" aria-label="Tie on a fly" id="tray"></div>
+  <div class="tying" id="tying" hidden><span>Tying on</span><i><b id="tying-bar"></b></i></div>
+</section>
+
+<section class="readout" id="readout" aria-label="Line" hidden>
+  <p class="cell"><span class="num" id="line-out">8.0</span><span class="unit">m of line out</span></p>
+  <p class="cell"><span class="num">5X</span><span class="unit">tippet</span></p>
+  <div class="tension" id="tension" hidden>
+    <p class="t-label"><span>Tension</span><span id="t-state">Steady</span></p>
+    <div class="t-bar" role="meter" aria-label="Line tension" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="t-meter">
+      <b id="t-fill"></b><i class="mark drag" title="Reel drag"></i><i class="mark break" title="Tippet breaks"></i>
+    </div>
+  </div>
+</section>
+
+<div class="net" id="net" hidden>
+  <button type="button" id="b-net">Net it <kbd>N</kbd></button>
+</div>
+
+<div class="touch" id="touch" hidden>
+  <button type="button" id="t-mend">Mend</button>
+  <button type="button" id="t-out" aria-label="Let out line">+ line</button>
+  <button type="button" id="t-in" aria-label="Strip in or reel">− line</button>
+  <button type="button" id="t-up" aria-label="Wade upstream">Wade up</button>
+  <button type="button" id="t-down" aria-label="Wade downstream">Wade down</button>
+</div>
+
+<div class="catch" id="catch" hidden role="status">
+  <p class="c-len" id="c-len"></p>
+  <p class="c-what" id="c-what"></p>
+</div>
+
+<dialog class="sheet title" id="title">
+  <h1>Riffle</h1>
+  <p class="lede">An evening on a chalk stream, from seven until dark. The trout are rising. Get a fly to float over one exactly as fast as the water does.</p>
+  <ol class="how">
+    <li><b>Lift.</b> Drag up on the river to sweep the rod back. Wait for the line to straighten behind you.</li>
+    <li><b>Cast.</b> Drag down and stop the rod. The line rolls out and the fly lands. <span class="kb">Hold <kbd>W</kbd> as you come forward to shoot extra line.</span><span class="tc">Hold <b>+ line</b> as you come forward to shoot extra line.</span></li>
+    <li><b>Drift.</b> Watch the trace on the water. Ginger means the fly is dragging. <span class="kb">Mend with <kbd>E</kbd> or a right-click to throw the belly upstream, and strip in slack with <kbd>S</kbd>.</span><span class="tc">Tap <b>Mend</b> to throw the belly upstream, and strip in slack with <b>− line</b>.</span></li>
+    <li><b>Strike.</b> When the fly vanishes in a ring, lift the rod. Then keep it high, let the reel give line, and reel in with <span class="kb"><kbd>S</kbd></span><span class="tc"><b>− line</b></span>.</li>
+  </ol>
+  <details class="keys kb-block">
+    <summary>All the controls</summary>
+    <table>
+      <tbody>
+        <tr><th scope="row">Rod back / forward</th><td>Drag up / down, or hold and release <kbd>Space</kbd></td></tr>
+        <tr><th scope="row">Aim</th><td>Drag sideways, or <kbd>A</kbd> <kbd>D</kbd></td></tr>
+        <tr><th scope="row">Line out / in</th><td><kbd>W</kbd> <kbd>S</kbd> or the mouse wheel</td></tr>
+        <tr><th scope="row">Mend</th><td><kbd>E</kbd> or right-click</td></tr>
+        <tr><th scope="row">Wade</th><td><kbd>↑</kbd> <kbd>↓</kbd></td></tr>
+        <tr><th scope="row">Change fly</th><td><kbd>1</kbd>–<kbd>4</kbd></td></tr>
+        <tr><th scope="row">Net a tired fish</th><td><kbd>N</kbd></td></tr>
+        <tr><th scope="row">View, sound, pause</th><td><kbd>V</kbd> <kbd>M</kbd> <kbd>P</kbd></td></tr>
+      </tbody>
+    </table>
+  </details>
+  <div class="actions">
+    <button type="button" class="primary" id="b-start" autofocus>Start the evening</button>
+  </div>
+  <p class="best" id="best"></p>
+</dialog>
+
+<dialog class="sheet" id="pause">
+  <h2>Paused</h2>
+  <p>The river is waiting. Nothing moves while you’re away.</p>
+  <div class="actions">
+    <button type="button" class="primary" id="b-resume">Back to the river</button>
+    <button type="button" id="b-end2">End the evening</button>
+  </div>
+</dialog>
+
+<dialog class="sheet log" id="log">
+  <h2>The evening’s log</h2>
+  <p class="where" id="log-where"></p>
+  <ol class="entries" id="log-entries"></ol>
+  <p class="notes" id="log-notes"></p>
+  <div class="actions">
+    <button type="button" class="primary" id="b-again">Fish another evening</button>
+    <button type="button" id="b-back" hidden>Back to the river</button>
+  </div>
+</dialog>
+
+<noscript><p class="noscript">Riffle needs JavaScript and WebGL.</p></noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
