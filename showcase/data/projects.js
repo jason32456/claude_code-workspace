@@ -23,6 +23,19 @@ export const CATEGORIES = ['Games', 'Simulations', 'Wellness', 'Tools', 'Finance
 // a build or server step of their own (they get a View button instead).
 export const projects = [
   {
+    slug: 'riffle',
+    name: 'Riffle',
+    tagline: 'Cast a real line, and get the fly to drift exactly as fast as the water over a rising trout',
+    description:
+      'A 3D dry-fly fishing game over one evening on a chalk stream, from 19:00 until dark. The line is a 48-node Verlet chain hung from a rod tip that lags the arm on a damped spring. Every stroke ending in a stop is graded on tip speed, arc and, for the forward cast, whether the back cast had straightened: come forward early and the cast collapses, too early and the fly cracks off, aim low behind you and it hangs in the alders. On the water each node is pulled toward the local surface current, so drag is not a rule. A belly in the fast middle goes taut and the chain pulls the fly, and the game measures the fly\u2019s speed relative to the water under it. After every cast that drift is painted on the water, thin and willow-green where the fly drifted free and wide and ginger where it dragged. Mend to throw the belly upstream, and strip slack as the fly comes back. Trout hold on seams behind stones and under the alder, rising to olives, pale wateries, sedges and a last-light spinner fall. Each fish inspects your fly once per drift and judges the hatch match and the mean drag while it watched. Lining it, a slapped-down cast and wading too close put it down. Strike by lifting the rod, then play the fish on 5X: a high rod soaks up lunges, the reel gives line above its drag, slack lets the barbless hook fall out. Ends with the evening written up as an angler\u2019s log. A headless bench checks cast distance, that drag comes from the line, that a mend helps, and that a simple bot can land fish.',
+    stack: ['Three.js', 'Vanilla JS', 'Verlet rope', 'Flow-map water shader', 'Web Audio API', 'ES Modules'],
+    category: 'Games',
+    runType: 'static',
+    launchHref: 'apps/riffle/',
+    runCommand: 'cd showcase/apps/riffle && python -m http.server 8080',
+    screenshots: shots('riffle', ['cast', 'drift', 'fight', 'catch', 'dusk', 'log', 'dark', 'phone', 'title']),
+  },
+  {
     slug: 'limner',
     name: 'Limner',
     tagline: 'Turn a photo into a paint-by-numbers kit, and mix every number from the tubes you already own',
