@@ -522,6 +522,11 @@ async function initOnline() {
       'No server behind this page — online rooms need the Vercel API. Solo play works offline.';
     return;
   }
+  if (store === 'unreachable') {
+    $('online-status').textContent =
+      'The server cannot reach its database, so online rooms are down. Solo play against bots works in the meantime.';
+    return;
+  }
   if (store !== 'redis') {
     $('online-status').textContent =
       'Server is up but has no shared store, so online rooms cannot work — set '
@@ -833,14 +838,16 @@ async function afterSignIn() {
 }
 
 (async function boot() {
-  const { online } = await probeServer();
+  const { online, store } = await probeServer();
+  const storeDown = store === 'unreachable';
 
   // With no API there is nothing that can check a password, and nothing worth
   // protecting either — the only thing available is a local game against bots.
   // Pretending to authenticate here would be theatre, so say so instead.
-  if (!online) {
-    $('login-note').textContent =
-      'No server behind this page, so sign-in is unavailable. Solo play against bots works offline; online rooms need the deployed API.';
+  if (!online || storeDown) {
+    $('login-note').textContent = storeDown
+      ? 'The server cannot reach its database, so sign-in and online rooms are down. Solo play against bots still works.'
+      : 'No server behind this page, so sign-in is unavailable. Solo play against bots works offline; online rooms need the deployed API.';
     $('login-form').hidden = true;
     const skip = document.createElement('button');
     skip.className = 'btn btn-primary';
