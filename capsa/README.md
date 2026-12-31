@@ -73,6 +73,7 @@ Check it worked at `https://<capsa-project>.vercel.app/api/capsa?action=health`:
 |---|---|
 | `{"ok":true,"store":"redis"}` | fully working, cross-device rooms live |
 | `{"ok":true,"store":"memory"}` | deployed, but Redis not connected yet |
+| `{"ok":false,"store":"unreachable"}` | Redis variables are set but the database does not answer |
 | `404` | Root Directory is wrong — it must be `capsa` |
 
 Finally, paste the deployment URL into `CAPSA_URL` at the top of
@@ -444,6 +445,9 @@ will drop them every few seconds.
 
 Check `GET /api/capsa?action=health` first — it distinguishes the two causes.
 
+- **`"store":"unreachable"`** — the database was deleted or suspended, or the
+  URL or token is wrong. Check it in the Upstash console. If it is gone, create a
+  new one, update `KV_REST_API_URL` and `KV_REST_API_TOKEN`, and redeploy.
 - **`"store":"memory"`** — the deployment has no Upstash credentials. Set
   `KV_REST_API_URL` and `KV_REST_API_TOKEN` and redeploy. Note that Vercel only
   applies new environment variables to *new* deployments, so setting them

@@ -362,7 +362,16 @@ module.exports = async function handler(req, res) {
 
   try {
     if (action === 'health') {
-      return send(200, { ok: true, store: hasRedis ? 'redis' : 'memory', auth: true });
+      // Configured is not the same as reachable: a deleted or suspended database
+      // leaves the variables in place, so read from it before reporting it.
+      let store = hasRedis ? 'redis' : 'memory';
+      try {
+        await kvGet('capsa:health');
+      } catch (err) {
+        console.error('Capsa store unreachable:', err);
+        store = 'unreachable';
+      }
+      return send(200, { ok: store !== 'unreachable', store, auth: true });
     }
 
     /* auth --------------------------------------------------------------- */
@@ -670,6 +679,7 @@ module.exports = async function handler(req, res) {
 
     return send(400, { error: 'Unknown action' });
   } catch (err) {
-    return send(500, { error: err.message || 'Server error' });
+    console.error(`Capsa ${action} failed:`, err);
+    return send(500, { error: 'The game server hit an error. Try again shortly.' });
   }
 };
